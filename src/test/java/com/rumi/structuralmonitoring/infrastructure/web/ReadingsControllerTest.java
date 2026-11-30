@@ -5,6 +5,7 @@ import com.rumi.structuralmonitoring.application.StructuralMonitoringApplication
 import com.rumi.structuralmonitoring.domain.model.SensorMeasurement;
 import com.rumi.structuralmonitoring.domain.model.SensorReading;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.annotation.Import;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.http.MediaType;
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(ReadingsController.class)
+@Import(AdministratorOfTheTestBuilding.class)
 class ReadingsControllerTest {
 
     static final UUID BUILDING_ID = UUID.fromString(OpenApiExamples.BUILDING_ID);

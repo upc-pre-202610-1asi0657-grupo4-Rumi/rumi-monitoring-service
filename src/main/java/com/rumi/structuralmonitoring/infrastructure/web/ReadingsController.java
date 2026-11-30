@@ -81,10 +81,12 @@ public class ReadingsController {
             )
     )
     public List<ZoneReadingResponse> getLatestReadings(
+            @Parameter(hidden = true) @CurrentGatewayUser GatewayUser user,
             @Parameter(description = "Building whose zones are queried", required = true,
                     example = OpenApiExamples.BUILDING_ID)
             @RequestParam UUID buildingId
     ) {
+        user.requireAdministratorOf(buildingId);
         return applicationService.getLatestReadingsByZone(buildingId).stream()
                 .map(ZoneReadingResponse::fromDomain)
                 .toList();
@@ -130,6 +132,7 @@ public class ReadingsController {
             )
     )
     public List<ReadingResponse> getReadingsByZone(
+            @Parameter(hidden = true) @CurrentGatewayUser GatewayUser user,
             @Parameter(description = "Building whose zone is queried", required = true,
                     example = OpenApiExamples.BUILDING_ID)
             @RequestParam UUID buildingId,
@@ -147,6 +150,7 @@ public class ReadingsController {
                     message = "limit must be between 1 and 500")
             int limit
     ) {
+        user.requireAdministratorOf(buildingId);
         return applicationService.getReadingsByZone(buildingId, zone, limit).stream()
                 .map(ReadingResponse::fromDomain)
                 .toList();
@@ -197,6 +201,7 @@ public class ReadingsController {
             )
     )
     public List<ReadingResponse> getHistory(
+            @Parameter(hidden = true) @CurrentGatewayUser GatewayUser user,
             @Parameter(description = "Building whose readings are queried", required = true,
                     example = OpenApiExamples.BUILDING_ID)
             @RequestParam UUID buildingId,
@@ -207,6 +212,7 @@ public class ReadingsController {
                     example = "2026-10-06T16:00:00Z")
             @RequestParam Instant to
     ) {
+        user.requireAdministratorOf(buildingId);
         return applicationService.getHistory(buildingId, from, to).stream()
                 .map(ReadingResponse::fromDomain)
                 .toList();

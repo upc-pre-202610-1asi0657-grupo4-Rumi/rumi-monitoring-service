@@ -13,6 +13,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -89,7 +91,7 @@ public class MonitoringReadingSteps {
         latestResponse = http.exchange(
                 "/api/v1/readings/latest?buildingId=" + BUILDING_ID,
                 HttpMethod.GET,
-                null,
+                administratorOfTheBuilding(),
                 new ParameterizedTypeReference<>() { }
         );
     }
@@ -119,7 +121,7 @@ public class MonitoringReadingSteps {
                 "/api/v1/readings/history?buildingId=" + BUILDING_ID
                         + "&from=2026-10-06T15:00:00Z&to=2026-10-06T16:00:00Z",
                 HttpMethod.GET,
-                null,
+                administratorOfTheBuilding(),
                 new ParameterizedTypeReference<>() { }
         );
     }
@@ -140,5 +142,14 @@ public class MonitoringReadingSteps {
         applicationService.ingestReading(new IngestReadingCommand(
                 sensorId, BUILDING_ID, zone, Instant.parse(timestamp), vibration, 0.8, 1.2
         ));
+    }
+
+    /** The gateway headers of the administrator of the building (T11 rejects requests without them). */
+    private static HttpEntity<Void> administratorOfTheBuilding() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set("X-User-Id", "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f");
+        headers.set("X-Role", "ADMINISTRATOR");
+        headers.set("X-Building-Id", BUILDING_ID.toString());
+        return new HttpEntity<>(headers);
     }
 }
