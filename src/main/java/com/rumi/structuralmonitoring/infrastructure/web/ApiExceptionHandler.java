@@ -32,6 +32,16 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
+    @ExceptionHandler(MissingGatewayIdentityException.class)
+    public ProblemDetail handleMissingIdentity(MissingGatewayIdentityException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage());
+    }
+
+    @ExceptionHandler(MonitoringAccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(MonitoringAccessDeniedException exception) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+
     @ExceptionHandler(InvalidQueryException.class)
     public ProblemDetail handleInvalidQuery(InvalidQueryException exception) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
