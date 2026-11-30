@@ -48,8 +48,26 @@ Errors are RFC 7807 `ProblemDetail` (`application/problem+json`):
 }
 ```
 
-The building lives in `rumi-building-service` and is not checked here: an unknown building
-returns `200 []`.
+### Access (T11)
+
+The API gateway validates the JWT, lets only administrators reach `/api/v1/readings/**` and sets `X-User-Id`,
+`X-Role` and `X-Building-Id` (the buildings of the token). The service checks them again on the three queries
+(defence in depth), with the rules of T11, the same in every service:
+
+| Case | Answer |
+|---|---|
+| No `X-User-Id`, or a malformed identity (the request did not come through the gateway) | `401` |
+| The `buildingId` of the query is not in `X-Building-Id` | `403`, checked before reading the database: it does not tell whether the building exists |
+| A `RESIDENT` or any other role | `403`: the readings are for the administrator of the building |
+
+A building of the token with no readings returns `200 []`. The dev-only simulator (`POST`) is not checked: it does not
+exist outside the `dev` profile.
+
+Called directly, without the gateway, send the headers yourself:
+
+```sh
+curl 'http://localhost:8082/api/v1/readings/latest?buildingId=7a9b3c1d-2e4f-4b6a-8c0d-1e2f3a4b5c6d'   -H 'X-User-Id: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f' -H 'X-Role: ADMINISTRATOR'   -H 'X-Building-Id: 7a9b3c1d-2e4f-4b6a-8c0d-1e2f3a4b5c6d'
+```
 
 Sample data used by the examples:
 
